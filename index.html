@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antrian Pemeriksaan Jurnal JAK</title>
+    <meta name="description"
+        content="Sistem manajemen antrian pemeriksaan jurnal JAK - Ambil nomor antrian Anda dengan mudah">
+    <meta name="author" content="Made Ngurah Purnaman">
+    <meta name="copyright" content="Made Ngurah Purnaman © 2026">
+    <link rel="icon" type="image/png"
+        href="https://raw.githubusercontent.com/googlefonts/noto-emoji/main/png/128/emoji_u1f4cb.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Memuat data...</p>
+        <p class="loading-timer" id="loadingTimer">0 detik</p>
+        <p class="loading-estimate">Estimasi: 2-5 detik</p>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">📋 Antrian Pemeriksaan Jurnal JAK</h1>
+                <p class="header-subtitle">Sistem Manajemen Antrian Digital</p>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboardSection" class="dashboard-section">
+            <!-- Stats Cards -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon">🎫</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="totalAntrian">0</div>
+                        <div class="stat-label">Total Antrian</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="belumDiperiksa">0</div>
+                        <div class="stat-label">Belum Diperiksa</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <div class="stat-value" id="sudahDiperiksa">0</div>
+                        <div class="stat-label">Sudah Diperiksa</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-container">
+                <button id="ambilAntrianBaruBtn" class="btn-primary">
+                    <span class="btn-icon">🎯</span>
+                    <span class="btn-text">Ambil No Antrian Baru</span>
+                </button>
+                <button id="ambilAntrianRevisiBtn" class="btn-revision">
+                    <span class="btn-icon">📝</span>
+                    <span class="btn-text">Ambil No Antrian Revisi</span>
+                </button>
+                <button id="cekStatusBtn" class="btn-secondary-action">
+                    <span class="btn-icon">🔍</span>
+                    <span class="btn-text">Cek Status Antrian</span>
+                </button>
+            </div>
+
+            <!-- Queue Tabs -->
+            <div class="queue-section">
+                <div class="section-header">
+                    <h2 class="section-title">Daftar Antrian</h2>
+                    <button id="refreshBtn" class="btn-refresh" title="Refresh Data">
+                        <span class="refresh-icon">🔄</span>
+                    </button>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="tab-navigation">
+                    <button class="tab-btn active" data-tab="pending">
+                        <span class="tab-icon">⏳</span>
+                        <span class="tab-label">Belum di Periksa</span>
+                        <span class="tab-count" id="pendingCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="revision">
+                        <span class="tab-icon">📝</span>
+                        <span class="tab-label">Revisi</span>
+                        <span class="tab-count" id="revisionCount">0</span>
+                    </button>
+                    <button class="tab-btn" data-tab="done">
+                        <span class="tab-icon">✅</span>
+                        <span class="tab-label">Selesai</span>
+                        <span class="tab-count" id="doneCount">0</span>
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content">
+                    <!-- Pending Tab -->
+                    <div class="tab-pane active" id="pendingTab">
+                        <div id="pendingList" class="queue-list">
+                            <!-- Pending items will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Revision Tab -->
+                    <div class="tab-pane" id="revisionTab">
+                        <div id="revisionList" class="queue-list">
+                            <!-- Revision items will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Done Tab -->
+                    <div class="tab-pane" id="doneTab">
+                        <div id="doneList" class="queue-list">
+                            <!-- Done items will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Check Section -->
+        <section id="statusSection" class="status-section" style="display: none;">
+            <div class="status-header">
+                <button id="backToDashboard" class="btn-back">
+                    <span class="back-icon">←</span>
+                    <span class="back-text">Kembali</span>
+                </button>
+                <h2 class="section-title">Cek Status Antrian</h2>
+            </div>
+
+            <!-- Search Form -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="searchInput" class="search-input"
+                        placeholder="Masukkan nama Anda untuk mencari status..." autocomplete="off">
+                    <button id="searchBtn" class="btn-search">
+                        <span class="search-icon">🔍</span>
+                        <span class="search-text">Cari</span>
+                    </button>
+                </div>
+                <small class="search-hint">Masukkan nama yang sama dengan yang Anda gunakan saat mengambil
+                    antrian</small>
+            </div>
+
+            <!-- Search Results -->
+            <div id="searchResults" class="search-results">
+                <!-- Results will be inserted here -->
+            </div>
+        </section>
+
+        <!-- Form Modal - Antrian Baru -->
+        <div id="formModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Ambil Nomor Antrian Baru</h2>
+                    <button id="closeModal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="antrianForm">
+                        <div class="form-group">
+                            <label for="namaInput" class="form-label">
+                                Nama Akun Classroom
+                                <span class="required">*</span>
+                            </label>
+                            <input type="text" id="namaInput" class="form-input"
+                                placeholder="Masukkan nama akun Classroom Anda" required autocomplete="off">
+                            <small class="form-hint">Gunakan nama yang sama dengan akun Google Classroom untuk
+                                memudahkan pencarian data</small>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="cancelBtn" class="btn-secondary">Batal</button>
+                            <button type="submit" id="submitBtn" class="btn-submit">
+                                <span class="btn-text">Kirim</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revision Modal - Pilih Nama Revisi -->
+        <div id="revisionModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Ambil Nomor Antrian Revisi</h2>
+                    <button id="closeRevisionModal" class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="modal-description">Pilih nama Anda dari daftar yang perlu revisi:</p>
+
+                    <!-- Search Box for Revision Modal -->
+                    <div class="revision-search-box">
+                        <input type="text" id="revisionSearchInput" class="revision-search-input"
+                            placeholder="🔍 Cari nama Anda..." autocomplete="off">
+                    </div>
+
+                    <div id="revisionListSelection" class="revision-selection-list">
+                        <!-- Revision items will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="modal">
+            <div class="modal-content success-content">
+                <div class="success-icon">✓</div>
+                <h2 class="success-title">Berhasil!</h2>
+                <p class="success-message">Nomor antrian Anda: <strong id="nomorAntrian">-</strong></p>
+                <p class="success-subtitle">Silakan tunggu giliran Anda</p>
+                <button id="closeSuccessBtn" class="btn-primary">OK</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 Antrian Pemeriksaan Jurnal JAK. All rights reserved.</p>
+            <p class="footer-credit">Made by <strong>Made Ngurah Purnaman</strong> • 2026</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
